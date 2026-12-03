@@ -2,6 +2,7 @@ import { useState, useEffect, useRef } from 'react'
 import { useCart } from '../hooks/useCart'
 import QuantitySelector from './QuantitySelector'
 import { createEnquiry } from '../api/enquiryApi'
+import { refreshClientForLoggedInUser } from '../api/authApi'
 import {
   getClientIdFromLoggedInUser,
   getExecutiveIdFromLoggedInUser,
@@ -132,6 +133,12 @@ export default function CartPage() {
   })
 
   const [submitting, setSubmitting] = useState(false)
+  /* Whether the company name came from the logged-in account. When it did the
+     field stays read-only, as before. When it did not - the login-time lookup
+     can fail quietly - the field is unlocked so it can be typed, because a
+     read-only input is barred from HTML validation and `required` on it would
+     never fire. That is how enquiries reached the CRM with no client name. */
+  const [companyLocked, setCompanyLocked] = useState(true)
   const [formTouched, setFormTouched] = useState(false)
   const [slotDropdownOpen, setSlotDropdownOpen] = useState(false)
   const slotDropdownRef = useRef(null)
@@ -173,7 +180,16 @@ export default function CartPage() {
           defaults.fullName = u.clientName || u.companyName || ''
           defaults.clientNo = u.clientPhone || u.phoneNumber || ''
           defaults.venueAddress = ''
+
+          /* The company name is fetched once at login and can come back
+             empty if that one call failed. Everything else about the account
+             still works, so nothing flags it - and the enquiry then goes in
+             with no client name at all. Try again here; if it works the
+             auth-change event re-runs this function with the name filled. */
+          if (!u.clientName) refreshClientForLoggedInUser()
+          setCompanyLocked(Boolean(u.companyName || u.clientName))
         } else {
+          setCompanyLocked(Boolean(u.name || u.companyName))
           defaults.companyName = u.name || u.companyName || ''
           defaults.fullName = u.name || ''
           defaults.clientNo = u.phoneNumber || ''
@@ -406,11 +422,21 @@ const totalPayable = subtotal + gstAmount
   type="text"
   placeholder="Company Name"
   value={formData.companyName}
-  readOnly
-  aria-readonly="true"
-  className="readonly-input"
+  readOnly={companyLocked}
+  aria-readonly={companyLocked ? 'true' : undefined}
+  onChange={
+    companyLocked
+      ? undefined
+      : (e) => setFormData({ ...formData, companyName: e.target.value, fullName: e.target.value })
+  }
+  className={companyLocked ? 'readonly-input' : undefined}
   required
 />
+              {!companyLocked && (
+                <small className="cart-form-hint">
+                  We could not load your company name. Please type it so the enquiry reaches the right client.
+                </small>
+              )}
             </div>
             {userRole === 'executive' && (
               <>

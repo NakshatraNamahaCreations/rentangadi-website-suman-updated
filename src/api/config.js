@@ -6,7 +6,9 @@
  * the proxy target in vite.config.js decides which backend that is. The second
  * value is what a built site talks to directly.
  */
-const HOST = 'https://rentangadi-backend-suman.onrender.com'
+/* Our own VPS, behind nginx on newapi.rentangadi.in. VITE_API_BASE still
+   overrides it, so a deployment can point elsewhere without a build. */
+const HOST = 'https://newapi.rentangadi.in'
 
 export const API_BASE =
   import.meta.env.VITE_API_BASE ??

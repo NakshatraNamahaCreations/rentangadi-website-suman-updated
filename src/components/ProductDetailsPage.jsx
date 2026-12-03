@@ -55,17 +55,20 @@ export default function ProductDetailsPage() {
       : { url: img, color: null }
   )
 
-  // ✅ 🔥 GROUP IMAGES BY COLOR (NEW)
-  const imagesByColor = images.reduce((acc, img) => {
-    const key = img.color || "default"
-    if (!acc[key]) acc[key] = []
-    acc[key].push(img)
-    return acc
-  }, {})
-
-  // ✅ 🔥 CURRENT IMAGES BASED ON COLOR (NEW)
+  /**
+   * Which images a colour shows.
+   *
+   * An image with no colour of its own is a picture of the product, not of
+   * one variant of it, so it belongs under every colour. Grouping strictly
+   * by colour put those in a bucket of their own and dropped them the moment
+   * a colour was picked - and not one of the 480 images in the catalogue
+   * carries a colour, because the CRM saves them with an empty one. Only the
+   * main icon ever had a colour, taken from the product's own Color field,
+   * so picking the single colour chip collapsed the gallery to that one
+   * image on 203 of the 267 products.
+   */
   const currentImages = selectedColor
-    ? imagesByColor[selectedColor] || []
+    ? images.filter((img) => !img.color || img.color === selectedColor)
     : images
 
   // ✅ CURRENT IMAGE

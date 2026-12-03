@@ -1,8 +1,8 @@
-import { defineConfig } from 'vite'
+import { defineConfig, loadEnv } from 'vite'
 import react from '@vitejs/plugin-react'
 
 const LOCAL = 'http://localhost:8000'
-const HOSTED = 'https://rentangadi-backend-suman.onrender.com'
+const HOSTED = 'https://newapi.rentangadi.in'
 
 /**
  * Which backend this dev server talks to.
@@ -16,6 +16,11 @@ const HOSTED = 'https://rentangadi-backend-suman.onrender.com'
  *
  * The check runs at startup only. Start the local backend first, or restart
  * `npm run dev` after you do, to be served by it.
+ *
+ * Skipped entirely when VITE_API_BASE is set, because then the browser calls
+ * that host directly and nothing goes through this proxy - probing a backend
+ * that will not be used would only print a line saying the opposite of what
+ * is happening.
  */
 const pickTarget = async () => {
   try {
@@ -36,8 +41,18 @@ const pickTarget = async () => {
 }
 
 // https://vite.dev/config/
-export default defineConfig(async () => {
-  const target = await pickTarget()
+export default defineConfig(async ({ mode }) => {
+  /* Only the API base matters here, and it is a VITE_ name, so the third
+     argument is left at its default. */
+  const { VITE_API_BASE } = loadEnv(mode, process.cwd())
+
+  if (VITE_API_BASE) {
+    console.log('')
+    console.log('  API → ' + VITE_API_BASE + ' (VITE_API_BASE, proxy unused)')
+    console.log('')
+  }
+
+  const target = VITE_API_BASE ? HOSTED : await pickTarget()
 
   return {
     plugins: [react()],

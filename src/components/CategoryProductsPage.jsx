@@ -49,7 +49,7 @@ export default function CategoryProductsPage() {
   const [sortBy, setSortBy] = useState('')
   const [showFilters, setShowFilters] = useState(false)
   const [selectedQty, setSelectedQty] = useState({})
-  
+
 
   // Extract unique filter values from products
   const filterOptions = useMemo(() => {
@@ -177,24 +177,24 @@ export default function CategoryProductsPage() {
   }, [detailReturnScroll, products, consumeDetailReturnScroll])
 
   const handleAddToCart = (item, qty) => {
-  if (!localStorage.getItem('token')) {
-    try {
-      const queue = JSON.parse(localStorage.getItem('rentangadi_pending_cart') || '[]')
-      queue.push({ item, qty })
-      localStorage.setItem('rentangadi_pending_cart', JSON.stringify(queue))
-    } catch (_) {}
-    window.dispatchEvent(new Event('open-login'))
-    return
-  }
+    if (!localStorage.getItem('token')) {
+      try {
+        const queue = JSON.parse(localStorage.getItem('rentangadi_pending_cart') || '[]')
+        queue.push({ item, qty })
+        localStorage.setItem('rentangadi_pending_cart', JSON.stringify(queue))
+      } catch (_) { }
+      window.dispatchEvent(new Event('open-login'))
+      return
+    }
 
-  if (getCartQty(item.id) > 0) {
-    setShowCartPage(true)
-    return
-  }
+    if (getCartQty(item.id) > 0) {
+      setShowCartPage(true)
+      return
+    }
 
-  addToCart(item, qty)
-  setToastMessage('Added to cart')
-}
+    addToCart(item, qty)
+    setToastMessage('Added to cart')
+  }
 
   if (!view) return null
 
@@ -225,7 +225,6 @@ export default function CategoryProductsPage() {
           Cart {cartCount > 0 && <span className="category-products-cart-count">({cartCount})</span>}
         </button>
       </div>
-
       {/* Search bar */}
       <div className="cat-page-search-wrap">
         <svg className="cat-page-search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden>
@@ -259,7 +258,6 @@ export default function CategoryProductsPage() {
           {activeFilterCount > 0 && <span className="cat-page-filter-badge">{activeFilterCount}</span>}
         </button>
       </div>
-
       {/* Filters */}
       {showFilters && (
         <div className="cat-page-filters">
@@ -325,7 +323,6 @@ export default function CategoryProductsPage() {
                     onImageClick={() => openProductDetails(item, { source: 'category' })}
                   />
                 </div>
-
                 <div className="best-sellers-card-body">
                   <h3 className="best-sellers-card-title">{item.name}</h3>
                   {isLoggedIn && (
@@ -337,37 +334,35 @@ export default function CategoryProductsPage() {
                     className="best-sellers-card-footer"
                     onClick={(e) => e.stopPropagation()}
                   >
-                   
-
-<QuantitySelector
-  qty={inCartQty || selectedQty[item.id] || 1}
-  onSetQty={(v) => {
-    if (inCartQty > 0) {
-      // ✅ already in cart → update redux
-      setQty(item.id, v)
-    } else {
-      // ✅ before adding → store locally
-      setSelectedQty(prev => ({
-        ...prev,
-        [item.id]: v
-      }))
-    }
-  }}
-  max={item.availableQty > 0 ? item.availableQty : Number(item.productStock) || 0}
-/>
+                    <QuantitySelector
+                      qty={inCartQty || selectedQty[item.id] || 1}
+                      onSetQty={(v) => {
+                        if (inCartQty > 0) {
+                          // ✅ already in cart → update redux
+                          setQty(item.id, v)
+                        } else {
+                          // ✅ before adding → store locally
+                          setSelectedQty(prev => ({
+                            ...prev,
+                            [item.id]: v
+                          }))
+                        }
+                      }}
+                      max={item.availableQty > 0 ? item.availableQty : Number(item.productStock) || 0}
+                    />
                     <button
-  type="button"
-  className={`product-add-btn${inCartQty > 0 ? ' product-add-btn--in-cart' : ''}`}
-  onClick={(e) => {
-    e.stopPropagation()
+                      type="button"
+                      className={`product-add-btn${inCartQty > 0 ? ' product-add-btn--in-cart' : ''}`}
+                      onClick={(e) => {
+                        e.stopPropagation()
 
-    const qty = selectedQty[item.id] || 1
+                        const qty = selectedQty[item.id] || 1
 
-    handleAddToCart(item, qty)
-  }}
->
-  {inCartQty > 0 ? 'Go to Cart' : 'Add to Cart'}
-</button>
+                        handleAddToCart(item, qty)
+                      }}
+                    >
+                      {inCartQty > 0 ? 'Go to Cart' : 'Add to Cart'}
+                    </button>
                   </div>
                 </div>
               </div>

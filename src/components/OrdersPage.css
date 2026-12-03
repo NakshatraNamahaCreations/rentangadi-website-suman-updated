@@ -854,6 +854,47 @@ img {
   gap: 8px;
 }
 
+/* Which date the ranges below apply to. Deliberately not shaped like the
+   range chips: it is not one more range, it changes what all of them mean. */
+.enq-filters__basis {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+
+.enq-basis__label {
+  margin-right: 2px;
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+  color: #8a7866;
+}
+
+.enq-basis {
+  padding: 5px 12px;
+  border: 1px solid #e0d6c7;
+  border-radius: 8px;
+  background: #fff;
+  color: #6b5744;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+}
+
+.enq-basis:hover {
+  border-color: #c06a3a;
+  color: #a8541f;
+}
+
+.enq-basis.is-active {
+  background: #f6ece2;
+  border-color: #bd5525;
+  color: #a8541f;
+}
+
 .enq-chip {
   padding: 7px 15px;
   border: 1px solid #e0d6c7;

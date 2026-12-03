@@ -8,11 +8,23 @@ import OrderCard from './OrderCard'
 import './OrdersPage.css'
 
 /**
- * Filters run on the date the enquiry was raised, not on its delivery date.
- * "Today" and "Yesterday" only mean anything for the former, and deliveries sit
- * in the future - a delivery-date "Today" would almost always come back empty.
- * The card shows that same raised date as "Enquiry Date" when it is opened.
+ * Which date the filters run on.
+ *
+ * They used to run on the date the enquiry was raised and only on that, which
+ * read as broken: picking a delivery day off a card - 05-12-2026, say - came
+ * back "0 of 47", because nothing is ever raised on a future date even though
+ * two of the 47 are being delivered that day. The range was right and the date
+ * it was matching against was the other one.
+ *
+ * So the date is now chosen, and both choices are useful: "raised" answers
+ * what came in this week, "delivery" answers what is going out. Raised stays
+ * the default, so nothing moves for anyone who does not touch it.
  */
+const BASES = [
+  { key: 'raised', label: 'Enquiry date' },
+  { key: 'delivery', label: 'Delivery date' },
+]
+
 const RANGES = [
   { key: 'all', label: 'All' },
   { key: 'today', label: 'Today' },
@@ -72,22 +84,53 @@ function boundsFor(key, fromDate, toDate) {
   }
 }
 
-/* DD-MM-YYYY is how the records write a date when createdAt is absent. */
+/**
+ * An event date as the records write it: DD-MM-YYYY on all but a handful,
+ * which are YYYY-MM-DD. Reading only the first shape dropped those few
+ * silently - no date meant no match, so they vanished from every range
+ * instead of showing up in the right one.
+ *
+ * Built from the parts rather than handed to Date(), which reads a bare
+ * YYYY-MM-DD as UTC midnight and so lands on the day before anywhere east
+ * of Greenwich - this is India.
+ */
+function parseEventDate(value) {
+  const s = String(value || '').trim()
+
+  const dmy = s.match(/^(\d{2})-(\d{2})-(\d{4})$/)
+  if (dmy) return new Date(+dmy[3], +dmy[2] - 1, +dmy[1])
+
+  const ymd = s.match(/^(\d{4})-(\d{2})-(\d{2})/)
+  if (ymd) return new Date(+ymd[1], +ymd[2] - 1, +ymd[3])
+
+  return null
+}
+
+/* When the enquiry came in. */
 function raisedAt(order) {
   if (order?.createdAt) {
     const d = new Date(order.createdAt)
     if (!isNaN(d)) return d
   }
-  const dmy = String(order?.enquiryDate || '').match(/^(\d{2})-(\d{2})-(\d{4})$/)
-  if (dmy) return new Date(+dmy[3], +dmy[2] - 1, +dmy[1])
-  return null
+  return parseEventDate(order?.enquiryDate)
 }
+
+/* When it is being delivered. enquiryDate is the delivery date - the field
+   is named after the enquiry, but the form fills it from the delivery
+   picker and the card shows it as "Delivery Date". */
+function deliveryAt(order) {
+  return parseEventDate(order?.enquiryDate)
+}
+
+const dateOf = (order, basis) =>
+  basis === 'delivery' ? deliveryAt(order) : raisedAt(order)
 
 export default function OrdersPage() {
   const { setShowOrdersPage } = useCart()
   const { displayOrders, loading } = useMergedEnquiries()
 
   const [rangeKey, setRangeKey] = useState('all')
+  const [basis, setBasis] = useState('raised')
   const [fromDate, setFromDate] = useState('')
   const [toDate, setToDate] = useState('')
   const [executive, setExecutive] = useState('all')
@@ -129,7 +172,7 @@ export default function OrdersPage() {
 
       if (bounds) {
         const [from, to] = bounds
-        const at = raisedAt(o)
+        const at = dateOf(o, basis)
         /* A record with no readable date cannot sit inside a range. */
         if (!at) return false
         if (from && at < from) return false
@@ -138,13 +181,18 @@ export default function OrdersPage() {
 
       return true
     })
-  }, [sorted, rangeKey, fromDate, toDate, executive])
+  }, [sorted, rangeKey, basis, fromDate, toDate, executive])
 
   const hasFilters =
-    rangeKey !== 'all' || executive !== 'all' || !!fromDate || !!toDate
+    rangeKey !== 'all' ||
+    basis !== 'raised' ||
+    executive !== 'all' ||
+    !!fromDate ||
+    !!toDate
 
   const clearFilters = () => {
     setRangeKey('all')
+    setBasis('raised')
     setFromDate('')
     setToDate('')
     setExecutive('all')
@@ -169,7 +217,30 @@ export default function OrdersPage() {
 
       {/* ---- Filters ---- */}
       <div className="enq-filters">
-        <div className="enq-filters__ranges" role="group" aria-label="Filter by date raised">
+        {/* Which date the chips and the custom range below apply to. It sits
+            above them because it changes what every one of them means. */}
+        <div className="enq-filters__basis" role="group" aria-label="Filter on which date">
+          <span className="enq-basis__label">Filter by</span>
+          {BASES.map((b) => (
+            <button
+              key={b.key}
+              type="button"
+              className={`enq-basis${basis === b.key ? ' is-active' : ''}`}
+              aria-pressed={basis === b.key}
+              onClick={() => setBasis(b.key)}
+            >
+              {b.label}
+            </button>
+          ))}
+        </div>
+
+        <div
+          className="enq-filters__ranges"
+          role="group"
+          aria-label={
+            basis === 'delivery' ? 'Filter by delivery date' : 'Filter by date raised'
+          }
+        >
           {RANGES.map((r) => (
             <button
               key={r.key}

@@ -1001,3 +1001,13 @@
   }
 }
 
+
+/* Shown under the company name when the account lookup could not supply it
+   and the field has been unlocked for typing. */
+.cart-form-hint {
+  display: block;
+  margin-top: 6px;
+  font-size: 12px;
+  line-height: 1.4;
+  color: #b45309;
+}
