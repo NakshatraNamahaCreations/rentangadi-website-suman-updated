@@ -565,6 +565,7 @@
 }
 
 /* The colour name of the picture currently on screen. Sits on the image
+   itself rather than under it, so it does not move the gallery when a
    plain photograph (which has no colour) comes up and it disappears. */
 .product-image-box {
   position: relative;
