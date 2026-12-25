@@ -563,3 +563,45 @@
     flex: 0 0 50px;
   }
 }
+
+/* The colour name of the picture currently on screen. Sits on the image
+   plain photograph (which has no colour) comes up and it disappears. */
+.product-image-box {
+  position: relative;
+}
+
+.product-image-colour {
+  position: absolute;
+  left: 12px;
+  bottom: 12px;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 5px 11px 5px 8px;
+  border-radius: 999px;
+  background: rgba(17, 17, 17, 0.72);
+  color: #fff;
+  font-size: 0.78rem;
+  font-weight: 600;
+  letter-spacing: 0.2px;
+  text-transform: capitalize;
+  backdrop-filter: blur(4px);
+  pointer-events: none;
+}
+
+.product-image-colour__dot {
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  border: 1.5px solid rgba(255, 255, 255, 0.85);
+  flex: 0 0 auto;
+}
+
+@media (max-width: 575.98px) {
+  .product-image-colour {
+    left: 8px;
+    bottom: 8px;
+    font-size: 0.72rem;
+    padding: 4px 9px 4px 7px;
+  }
+}

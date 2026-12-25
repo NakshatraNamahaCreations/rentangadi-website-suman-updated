@@ -67,8 +67,24 @@ export default function ProductDetailsPage() {
    * so picking the single colour chip collapsed the gallery to that one
    * image on 203 of the 267 products.
    */
+  /**
+   * The chosen colour's own pictures come first.
+   *
+   * Filtering alone was not enough. imgIdx resets to 0 on every colour
+   * change, and the uncoloured photographs sit ahead of the coloured ones in
+   * the stored order - the catalogue's 479 existing images were all uploaded
+   * without a colour, and a new coloured one is pushed onto the end. So
+   * picking a colour opened the gallery on a generic shot of the product and
+   * the colour you asked for was somewhere further along the strip.
+   *
+   * Ordering them puts the colour on screen immediately and still keeps the
+   * plain photographs reachable behind it.
+   */
   const currentImages = selectedColor
-    ? images.filter((img) => !img.color || img.color === selectedColor)
+    ? [
+        ...images.filter((img) => img.color === selectedColor),
+        ...images.filter((img) => !img.color),
+      ]
     : images
 
   // ✅ CURRENT IMAGE
@@ -155,6 +171,18 @@ export default function ProductDetailsPage() {
               <button className="carousel-arrow carousel-arrow--next" onClick={goNext} aria-label="Next image">
                 ›
               </button>
+            )}
+
+            {/* Which colour this picture is. Only on a picture that has one,
+                so the plain product shots stay unlabelled. */}
+            {currentImages[imgIdx]?.color && (
+              <span className="product-image-colour">
+                <i
+                  className="product-image-colour__dot"
+                  style={{ backgroundColor: resolveSwatchColor(currentImages[imgIdx].color) }}
+                />
+                {currentImages[imgIdx].color}
+              </span>
             )}
           </div>
 
